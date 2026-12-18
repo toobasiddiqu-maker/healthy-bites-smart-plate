@@ -1,5 +1,6 @@
 import base64
 import io
+import re
 import os
 
 from PIL import Image
@@ -182,6 +183,86 @@ def calculate(food, portion, premium):
     return response.choices[0].message.content
 
 
+
+
+def _num(pattern, text):
+    m = re.search(pattern, text, re.IGNORECASE)
+    return m.group(1).strip() if m else None
+
+
+def render_dashboard(result, premium):
+    """Turn the AI text result into a visual dashboard, like the listing image."""
+    kcal = _num(r"Calories:\s*([0-9]+\s*[\-\u2013]\s*[0-9]+|[0-9]+)", result) or _num(
+        r"ESTIMATED CALORIES:\**\s*([0-9]+\s*[\-\u2013]\s*[0-9]+|[0-9]+)", result
+    )
+    score = _num(r"PLATE SCORE:\**\s*([0-9]+(?:\.[0-9]+)?)\s*/\s*10", result)
+    protein = _num(r"Protein:\s*([0-9]+\s*g)", result)
+    carbs = _num(r"Carbs:\s*([0-9]+\s*g)", result)
+    fat = _num(r"Fat:\s*([0-9]+\s*g)", result)
+    fibre = _num(r"Fibre:\s*([0-9]+\s*g)", result)
+    points = _num(r"POINTS-STYLE ESTIMATE:\**\s*(?:Approx\.?\s*)?([0-9]+)", result)
+    if not kcal and not score:
+        return False
+    score_f = float(score) if score else 0
+    bar = int(score_f * 10)
+    boxes = ""
+    for icon, label, val, color in [
+        ("🍗", "Protein", protein, "#E86A17"),
+        ("🌾", "Carbs", carbs, "#F59E0B"),
+        ("💧", "Fat", fat, "#57A773"),
+        ("🌿", "Fibre", fibre, "#2E7D46"),
+    ]:
+        if val:
+            boxes += (
+                f'<div style="flex:1;min-width:120px;background:white;border-radius:18px;'
+                f'padding:0.9rem 1rem;border:1.5px solid #DCE9D4;">'
+                f'<div style="color:#55665A;font-size:0.9rem;">{icon} {label}</div>'
+                f'<div style="font-size:1.7rem;font-weight:700;color:#14532D;">{val}</div>'
+                f'<div style="height:6px;background:#EEF2E6;border-radius:99px;margin-top:0.4rem;">'
+                f'<div style="height:6px;width:65%;background:{color};border-radius:99px;"></div>'
+                f"</div></div>"
+            )
+    points_html = ""
+    if points:
+        points_html = (
+            f'<span style="display:inline-block;background:#FFF3E0;color:#B35C00;'
+            f'border:1.5px solid #F5C07A;border-radius:999px;padding:0.3rem 1rem;'
+            f'font-weight:700;margin-top:0.6rem;">⭐ Points-style estimate: {points} '
+            f"(estimate only)</span>"
+        )
+    st.markdown(
+        f"""
+        <div style="background:white;border-radius:26px;padding:1.4rem 1.5rem;
+                    border:1.5px solid #DCE9D4;box-shadow:0 10px 28px rgba(30,77,43,0.12);
+                    margin:0.6rem 0 1rem 0;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;">
+                <div>
+                    <div style="font-size:2.6rem;font-weight:800;color:#14532D;line-height:1;">
+                        {kcal or "—"} <span style="font-size:1.1rem;color:#55665A;">kcal</span>
+                    </div>
+                    <div style="color:#55665A;">Estimated calories</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="color:#55665A;">Plate Score</div>
+                    <div style="font-size:2rem;font-weight:800;color:#14532D;">{score or "—"}/10 🌿</div>
+                </div>
+            </div>
+            <div style="height:12px;background:#EEF2E6;border-radius:99px;margin:0.9rem 0 0.3rem 0;">
+                <div style="height:12px;width:{bar}%;border-radius:99px;
+                            background:linear-gradient(90deg,#F59E0B,#57A773);"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;color:#55665A;font-size:0.85rem;">
+                <span>Needs balance</span><span>Great choice</span>
+            </div>
+            {points_html}
+            <div style="display:flex;gap:0.7rem;flex-wrap:wrap;margin-top:1rem;">{boxes}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    return True
+
+
 # ---------- Hero ----------
 show_image("hero.jpg")
 st.markdown('<div class="brandline">Healthy Bites</div>', unsafe_allow_html=True)
@@ -241,6 +322,7 @@ if mode == "Free Scan" or premium:
                 with st.spinner("Looking at your plate..."):
                     try:
                         result = scan_photo(photo.getvalue(), premium)
+                        render_dashboard(result, premium)
                         st.markdown(result)
                         st.caption(DISCLAIMER)
                         if not premium:
