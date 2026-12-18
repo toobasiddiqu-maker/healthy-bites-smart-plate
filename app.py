@@ -1,4 +1,5 @@
 import base64
+import os
 
 import streamlit as st
 from groq import Groq
@@ -25,49 +26,64 @@ st.set_page_config(page_title="Healthy Bites Smart Plate", page_icon="🥗")
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
     .stApp {
-        background: linear-gradient(180deg, #F3EFE2 0%, #EAF2E4 55%, #F7F3EA 100%);
+        background: linear-gradient(180deg, #FBF6EC 0%, #EEF5E6 55%, #F7F3EA 100%);
         font-family: 'Inter', sans-serif;
     }
     h1, h2, h3 { color: #1E4D2B !important; font-family: 'Fraunces', serif !important; }
-    .hero {
-        background: linear-gradient(135deg, #14532D 0%, #2E7D46 55%, #57A773 100%);
-        border-radius: 28px; padding: 2.2rem 2rem 1.8rem 2rem;
-        text-align: center; color: white; margin-bottom: 1.2rem;
-        box-shadow: 0 12px 32px rgba(20, 83, 45, 0.28);
-        border: 2px solid rgba(255, 201, 26, 0.55);
+    [data-testid="stImage"] img { border-radius: 24px; box-shadow: 0 10px 28px rgba(30,77,43,0.18); }
+    .brandline {
+        text-align: center; letter-spacing: 0.35em; font-size: 0.8rem;
+        font-weight: 700; color: #B8860B; text-transform: uppercase; margin-top: 0.6rem;
     }
-    .hero .brand {
-        letter-spacing: 0.35em; font-size: 0.78rem; font-weight: 600;
-        color: #FFE9A8; text-transform: uppercase;
+    .maintitle {
+        text-align: center; font-family: 'Fraunces', serif; font-size: 2.9rem;
+        color: #14532D; margin: 0.1rem 0 0.2rem 0; line-height: 1.12;
     }
-    .hero h1 {
-        color: white !important; font-size: 2.7rem; margin: 0.4rem 0 0.2rem 0;
-        line-height: 1.15;
-    }
-    .hero p { color: #E7F4E4; font-size: 1.05rem; margin: 0.3rem 0 0 0; }
-    .hero .foods { font-size: 1.7rem; letter-spacing: 0.45rem; margin-top: 0.9rem; }
-    .chips { text-align: center; margin: 0.4rem 0 1.1rem 0; }
+    .subtitle { text-align: center; color: #4A5D4E; font-size: 1.08rem; margin-bottom: 0.4rem; }
+    .chips { text-align: center; margin: 0.5rem 0 1.1rem 0; }
     .chip {
         display: inline-block; background: white; color: #1E4D2B;
         border: 1.5px solid #B9D8B4; border-radius: 999px;
-        padding: 0.32rem 0.95rem; margin: 0.18rem; font-size: 0.88rem;
-        font-weight: 600; box-shadow: 0 2px 8px rgba(30, 77, 43, 0.08);
+        padding: 0.34rem 1rem; margin: 0.18rem; font-size: 0.9rem;
+        font-weight: 600; box-shadow: 0 2px 8px rgba(30,77,43,0.08);
     }
+    .card {
+        background: white; border-radius: 22px; padding: 1.2rem 1.1rem;
+        border: 1.5px solid #DCE9D4; text-align: center; height: 100%;
+        box-shadow: 0 6px 20px rgba(30,77,43,0.08);
+    }
+    .card .icon { font-size: 2.1rem; }
+    .card h4 { color: #14532D; margin: 0.35rem 0 0.25rem 0; font-family: 'Fraunces', serif; }
+    .card p { color: #55665A; font-size: 0.93rem; margin: 0; }
+    .dash {
+        background: linear-gradient(135deg, #14532D, #2E7D46);
+        border-radius: 26px; padding: 1.4rem 1.5rem; color: white;
+        border: 2px solid rgba(255,201,26,0.55);
+        box-shadow: 0 12px 30px rgba(20,83,45,0.28);
+    }
+    .dash h3 { color: #FFE9A8 !important; margin-top: 0; }
+    .dash .big { font-size: 2.4rem; font-weight: 700; line-height: 1.1; }
+    .dash .lbl { color: #CDE8C9; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.12em; }
     .stButton > button {
-        background: linear-gradient(135deg, #2E7D46, #57A773); color: white;
-        border-radius: 999px; border: none; padding: 0.6rem 2rem;
-        font-weight: 700; font-size: 1rem;
-        box-shadow: 0 6px 18px rgba(46, 125, 70, 0.35);
+        background: linear-gradient(135deg, #E86A17, #F59E0B); color: white;
+        border-radius: 999px; border: none; padding: 0.65rem 2.2rem;
+        font-weight: 700; font-size: 1.02rem;
+        box-shadow: 0 6px 18px rgba(232,106,23,0.35);
     }
-    .stButton > button:hover { background: linear-gradient(135deg, #256B3B, #2E7D46); color: white; }
+    .stButton > button:hover { background: linear-gradient(135deg, #D95D0E, #E86A17); color: white; }
     [data-testid="stFileUploader"] section {
         border: 2.5px dashed #57A773 !important; border-radius: 20px;
-        background: rgba(255,255,255,0.75); padding: 1.1rem;
+        background: rgba(255,255,255,0.8); padding: 1.1rem;
     }
-    [data-testid="stTabs"] button { font-size: 1.05rem; font-weight: 600; }
+    [data-testid="stTabs"] button { font-size: 1.08rem; font-weight: 700; }
+    [data-testid="stMetric"] {
+        background: white; border-radius: 18px; padding: 0.8rem 1rem;
+        border: 1.5px solid #DCE9D4; box-shadow: 0 4px 14px rgba(30,77,43,0.07);
+    }
     .stAlert { border-radius: 16px; }
+    .stProgress > div > div > div { background: linear-gradient(90deg, #57A773, #F59E0B); }
     </style>
     """,
     unsafe_allow_html=True,
@@ -76,6 +92,11 @@ st.markdown(
 
 def client():
     return Groq(api_key=st.secrets["GROQ_API_KEY"])
+
+
+def show_image(path, caption=None):
+    if os.path.exists(path):
+        st.image(path, caption=caption, use_container_width=True)
 
 
 def scan_photo(image_bytes, premium):
@@ -149,19 +170,22 @@ def calculate(food, portion, premium):
     return response.choices[0].message.content
 
 
+# ---------- Hero ----------
+show_image("hero.jpg")
+st.markdown('<div class="brandline">Healthy Bites</div>', unsafe_allow_html=True)
+st.markdown('<div class="maintitle">🥗 Smart Plate</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="subtitle">Your food, decoded by AI — snap your meal and see '
+    "estimated calories, a balance score and simple healthy tips.</div>",
+    unsafe_allow_html=True,
+)
 st.markdown(
     """
-    <div class="hero">
-        <div class="brand">Healthy Bites</div>
-        <h1>🥗 Smart Plate</h1>
-        <p>Snap your meal and see what is really on your plate —<br>
-        estimated calories, a balance score and simple healthy tips.</p>
-        <div class="foods">🥑 🍳 🥦 🍎 🥕 🍗 🫐</div>
-    </div>
     <div class="chips">
         <span class="chip">📸 Photo Scan</span>
         <span class="chip">🔥 Calorie Estimate</span>
         <span class="chip">⚖️ Plate Score</span>
+        <span class="chip">🧮 Calculator</span>
         <span class="chip">💡 Healthy Tips</span>
     </div>
     """,
@@ -169,6 +193,7 @@ st.markdown(
 )
 st.caption(DISCLAIMER)
 
+# ---------- Tool ----------
 mode = st.radio(
     "Choose",
     ["Free Scan", "Premium Smart Plate (access code)"],
@@ -199,7 +224,7 @@ if mode == "Free Scan" or premium:
             "Upload a photo of your meal", type=["jpg", "jpeg", "png"]
         )
         if photo is not None:
-            st.image(photo, caption="Your plate", width=340)
+            st.image(photo, caption="Your plate", width=360)
             if st.button("Scan my plate"):
                 with st.spinner("Looking at your plate..."):
                     try:
@@ -232,15 +257,112 @@ if mode == "Free Scan" or premium:
             else:
                 st.warning("Please write the food and the portion.")
 
-    if premium:
-        st.markdown("---")
-        st.markdown("### 📚 From Healthy Bites & Echoes Of Gratitude")
-        st.markdown(
-            f"- [WW Recipes Bundle 2026]({WW_BUNDLE_LINK}) — "
-            "easy, family-friendly recipes with points-style planning\n"
-            f"- [The Diabetic-Friendly Kitchen]({KITCHEN_LINK}) — "
-            "125 original recipes with photos"
-        )
+# ---------- How it works ----------
+st.markdown("## How Smart Plate Works")
+c1, c2, c3 = st.columns(3)
+with c1:
+    st.markdown(
+        '<div class="card"><div class="icon">📸</div><h4>1. Snap</h4>'
+        "<p>Take a photo of your meal — breakfast, lunch, dinner or a snack.</p></div>",
+        unsafe_allow_html=True,
+    )
+with c2:
+    st.markdown(
+        '<div class="card"><div class="icon">🔍</div><h4>2. Scan</h4>'
+        "<p>AI reads your plate and estimates calories and balance in seconds.</p></div>",
+        unsafe_allow_html=True,
+    )
+with c3:
+    st.markdown(
+        '<div class="card"><div class="icon">💡</div><h4>3. Improve</h4>'
+        "<p>Get one simple tip — or Premium swaps and recipe ideas.</p></div>",
+        unsafe_allow_html=True,
+    )
+
+# ---------- Example dashboard ----------
+st.markdown("## What Your Result Looks Like")
+st.markdown(
+    """
+    <div class="dash">
+        <h3>🍽️ Example Plate — Grilled Chicken Bowl</h3>
+        <span class="lbl">Estimated calories</span>
+        <div class="big">520–610 kcal</div>
+        <span class="lbl">Plate score</span>
+        <div class="big">8 / 10 ⭐</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+st.write("")
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("🔥 Calories", "565 kcal", "estimate")
+m2.metric("🍗 Protein", "42g")
+m3.metric("🍞 Carbs", "48g")
+m4.metric("🥑 Fat", "18g")
+st.write("**Plate balance** — protein, fibre and colour")
+st.progress(0.8)
+st.caption("Example only. Your scan is estimated from your own photo.")
+
+# ---------- Gallery ----------
+st.markdown("## What Can It Scan?")
+g1, g2, g3 = st.columns(3)
+with g1:
+    show_image("bowl.jpg", "🥗 Salad & grain bowls")
+with g2:
+    show_image("breakfast.jpg", "🍳 Healthy breakfasts")
+with g3:
+    show_image("smoothie.jpg", "🥤 Smoothies & snacks")
+
+# ---------- Free vs Premium ----------
+st.markdown("## Free vs Premium")
+f1, f2 = st.columns(2)
+with f1:
+    st.markdown(
+        '<div class="card"><div class="icon">🆓</div><h4>Free Scan</h4>'
+        "<p>Photo scan with calorie estimate<br>Plate score out of 10<br>"
+        "One healthy tip<br>Manual calculator</p></div>",
+        unsafe_allow_html=True,
+    )
+with f2:
+    st.markdown(
+        '<div class="card"><div class="icon">⭐</div><h4>Premium Smart Plate</h4>'
+        "<p>Full nutrition breakdown<br>Points-style estimate<br>"
+        "3 healthier swaps<br>3 recipe ideas + our food books</p></div>",
+        unsafe_allow_html=True,
+    )
+st.write("")
+st.markdown(f"Get Premium access in our store: {STORE_LINK}")
+
+# ---------- FAQ ----------
+st.markdown("## Questions")
+with st.expander("Is the calorie count exact?"):
+    st.write(
+        "No — it is a smart estimate from your photo. Portions and cooking "
+        "oils change the real number, so use it as a guide, not a lab result."
+    )
+with st.expander("Do you store my photos?"):
+    st.write(
+        "Your photo is only used to create your result in this session. "
+        "We do not save your photos or personal details."
+    )
+with st.expander("Is this medical advice?"):
+    st.write(
+        "No. Smart Plate is for everyday food awareness. For diabetes, "
+        "bariatric or any medical nutrition plan, please follow your "
+        "doctor or dietitian."
+    )
+
+if premium:
+    st.markdown("## 📚 From Healthy Bites & Echoes Of Gratitude")
+    st.markdown(
+        f"- [WW Recipes Bundle 2026]({WW_BUNDLE_LINK}) — "
+        "easy, family-friendly recipes with points-style planning\n"
+        f"- [The Diabetic-Friendly Kitchen]({KITCHEN_LINK}) — "
+        "125 original recipes with photos"
+    )
 
 st.markdown("---")
-st.caption("Healthy Bites • Echoes Of Gratitude — planners & digital products for mindful living")
+st.caption(
+    "Healthy Bites • Echoes Of Gratitude — planners & digital products "
+    "for mindful living"
+)
