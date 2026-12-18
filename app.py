@@ -25,13 +25,49 @@ st.set_page_config(page_title="Healthy Bites Smart Plate", page_icon="🥗")
 st.markdown(
     """
     <style>
-    .stApp { background-color: #F7F3EA; }
-    h1, h2, h3 { color: #1E4D2B !important; }
-    .stButton > button {
-        background-color: #2E7D46; color: white; border-radius: 24px;
-        border: none; padding: 0.5rem 1.6rem; font-weight: 600;
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+    .stApp {
+        background: linear-gradient(180deg, #F3EFE2 0%, #EAF2E4 55%, #F7F3EA 100%);
+        font-family: 'Inter', sans-serif;
     }
-    .stButton > button:hover { background-color: #256B3B; color: white; }
+    h1, h2, h3 { color: #1E4D2B !important; font-family: 'Fraunces', serif !important; }
+    .hero {
+        background: linear-gradient(135deg, #14532D 0%, #2E7D46 55%, #57A773 100%);
+        border-radius: 28px; padding: 2.2rem 2rem 1.8rem 2rem;
+        text-align: center; color: white; margin-bottom: 1.2rem;
+        box-shadow: 0 12px 32px rgba(20, 83, 45, 0.28);
+        border: 2px solid rgba(255, 201, 26, 0.55);
+    }
+    .hero .brand {
+        letter-spacing: 0.35em; font-size: 0.78rem; font-weight: 600;
+        color: #FFE9A8; text-transform: uppercase;
+    }
+    .hero h1 {
+        color: white !important; font-size: 2.7rem; margin: 0.4rem 0 0.2rem 0;
+        line-height: 1.15;
+    }
+    .hero p { color: #E7F4E4; font-size: 1.05rem; margin: 0.3rem 0 0 0; }
+    .hero .foods { font-size: 1.7rem; letter-spacing: 0.45rem; margin-top: 0.9rem; }
+    .chips { text-align: center; margin: 0.4rem 0 1.1rem 0; }
+    .chip {
+        display: inline-block; background: white; color: #1E4D2B;
+        border: 1.5px solid #B9D8B4; border-radius: 999px;
+        padding: 0.32rem 0.95rem; margin: 0.18rem; font-size: 0.88rem;
+        font-weight: 600; box-shadow: 0 2px 8px rgba(30, 77, 43, 0.08);
+    }
+    .stButton > button {
+        background: linear-gradient(135deg, #2E7D46, #57A773); color: white;
+        border-radius: 999px; border: none; padding: 0.6rem 2rem;
+        font-weight: 700; font-size: 1rem;
+        box-shadow: 0 6px 18px rgba(46, 125, 70, 0.35);
+    }
+    .stButton > button:hover { background: linear-gradient(135deg, #256B3B, #2E7D46); color: white; }
+    [data-testid="stFileUploader"] section {
+        border: 2.5px dashed #57A773 !important; border-radius: 20px;
+        background: rgba(255,255,255,0.75); padding: 1.1rem;
+    }
+    [data-testid="stTabs"] button { font-size: 1.05rem; font-weight: 600; }
+    .stAlert { border-radius: 16px; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -113,10 +149,23 @@ def calculate(food, portion, premium):
     return response.choices[0].message.content
 
 
-st.title("🥗 Healthy Bites Smart Plate")
-st.write(
-    "Snap your meal, see what is on your plate — estimated calories, "
-    "a balance score and simple healthy tips."
+st.markdown(
+    """
+    <div class="hero">
+        <div class="brand">Healthy Bites</div>
+        <h1>🥗 Smart Plate</h1>
+        <p>Snap your meal and see what is really on your plate —<br>
+        estimated calories, a balance score and simple healthy tips.</p>
+        <div class="foods">🥑 🍳 🥦 🍎 🥕 🍗 🫐</div>
+    </div>
+    <div class="chips">
+        <span class="chip">📸 Photo Scan</span>
+        <span class="chip">🔥 Calorie Estimate</span>
+        <span class="chip">⚖️ Plate Score</span>
+        <span class="chip">💡 Healthy Tips</span>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 st.caption(DISCLAIMER)
 
