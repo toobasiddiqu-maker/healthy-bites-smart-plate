@@ -1,5 +1,8 @@
 import base64
+import io
 import os
+
+from PIL import Image
 
 import streamlit as st
 from groq import Groq
@@ -99,8 +102,17 @@ def show_image(path, caption=None):
         st.image(path, caption=caption, use_container_width=True)
 
 
+def prepare_image(image_bytes):
+    # Resize + convert to JPEG so any phone photo works with the vision model.
+    img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    img.thumbnail((1024, 1024))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=85)
+    return base64.b64encode(buf.getvalue()).decode()
+
+
 def scan_photo(image_bytes, premium):
-    b64 = base64.b64encode(image_bytes).decode()
+    b64 = prepare_image(image_bytes)
     if premium:
         ask = (
             "You are a friendly nutrition assistant. Look at this meal photo and reply "
@@ -237,11 +249,13 @@ if mode == "Free Scan" or premium:
                                 "healthier swaps and recipe ideas? Premium Smart "
                                 f"Plate is in our store: {STORE_LINK}"
                             )
-                    except Exception:
+                    except Exception as e:
                         st.error(
                             "Sorry, the scan did not work this time. "
                             "Please try a clearer photo."
                         )
+                        with st.expander("Technical detail"):
+                            st.code(str(e))
 
     with tab_calc:
         food = st.text_input("Food name", placeholder="e.g. grilled chicken breast")
@@ -252,8 +266,10 @@ if mode == "Free Scan" or premium:
                     try:
                         st.markdown(calculate(food.strip(), portion.strip(), premium))
                         st.caption(DISCLAIMER)
-                    except Exception:
+                    except Exception as e:
                         st.error("Sorry, that did not work. Please try again.")
+                        with st.expander("Technical detail"):
+                            st.code(str(e))
             else:
                 st.warning("Please write the food and the portion.")
 
