@@ -230,36 +230,31 @@ def render_dashboard(result, premium):
             f'font-weight:700;margin-top:0.6rem;">⭐ Points-style estimate: {points} '
             f"(estimate only)</span>"
         )
-    st.markdown(
-        f"""
-        <div style="background:white;border-radius:26px;padding:1.4rem 1.5rem;
-                    border:1.5px solid #DCE9D4;box-shadow:0 10px 28px rgba(30,77,43,0.12);
-                    margin:0.6rem 0 1rem 0;">
-            <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;">
-                <div>
-                    <div style="font-size:2.6rem;font-weight:800;color:#14532D;line-height:1;">
-                        {kcal or "—"} <span style="font-size:1.1rem;color:#55665A;">kcal</span>
-                    </div>
-                    <div style="color:#55665A;">Estimated calories</div>
-                </div>
-                <div style="text-align:right;">
-                    <div style="color:#55665A;">Plate Score</div>
-                    <div style="font-size:2rem;font-weight:800;color:#14532D;">{score or "—"}/10 🌿</div>
-                </div>
-            </div>
-            <div style="height:12px;background:#EEF2E6;border-radius:99px;margin:0.9rem 0 0.3rem 0;">
-                <div style="height:12px;width:{bar}%;border-radius:99px;
-                            background:linear-gradient(90deg,#F59E0B,#57A773);"></div>
-            </div>
-            <div style="display:flex;justify-content:space-between;color:#55665A;font-size:0.85rem;">
-                <span>Needs balance</span><span>Great choice</span>
-            </div>
-            {points_html}
-            <div style="display:flex;gap:0.7rem;flex-wrap:wrap;margin-top:1rem;">{boxes}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    boxes_html = ""
+    if boxes:
+        boxes_html = (
+            '<div style="display:flex;gap:0.7rem;flex-wrap:wrap;margin-top:1rem;">'
+            + boxes + "</div>"
+        )
+    html = (
+        '<div style="background:white;border-radius:26px;padding:1.4rem 1.5rem;'
+        'border:1.5px solid #DCE9D4;box-shadow:0 10px 28px rgba(30,77,43,0.12);'
+        'margin:0.6rem 0 1rem 0;">'
+        '<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;">'
+        "<div>"
+        f'<div style="font-size:2.6rem;font-weight:800;color:#14532D;line-height:1;">{kcal or "—"} '
+        '<span style="font-size:1.1rem;color:#55665A;">kcal</span></div>'
+        '<div style="color:#55665A;">Estimated calories</div></div>'
+        '<div style="text-align:right;"><div style="color:#55665A;">Plate Score</div>'
+        f'<div style="font-size:2rem;font-weight:800;color:#14532D;">{score or "—"}/10 🌿</div></div></div>'
+        '<div style="height:12px;background:#EEF2E6;border-radius:99px;margin:0.9rem 0 0.3rem 0;">'
+        f'<div style="height:12px;width:{bar}%;border-radius:99px;'
+        'background:linear-gradient(90deg,#F59E0B,#57A773);"></div></div>'
+        '<div style="display:flex;justify-content:space-between;color:#55665A;font-size:0.85rem;">'
+        "<span>Needs balance</span><span>Great choice</span></div>"
+        + points_html + boxes_html + "</div>"
     )
+    st.markdown(html, unsafe_allow_html=True)
     return True
 
 
