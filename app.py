@@ -12,7 +12,7 @@ from groq import Groq
 # Premium (access code from Gumroad): full breakdown, swaps, recipe ideas
 # Estimates only - not medical advice.
 
-VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
+VISION_MODEL = "qwen/qwen3.8-27b"
 TEXT_MODEL = "openai/gpt-oss-120b"
 
 STORE_LINK = "https://echoesofgratitude.gumroad.com"
