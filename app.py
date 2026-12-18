@@ -116,7 +116,7 @@ def scan_photo(image_bytes, premium):
     if premium:
         ask = (
             "You are a friendly nutrition assistant. Look at this meal photo and reply "
-            "in simple English with these exact sections:\n"
+            "in simple English. Put each section heading in bold markdown on its own line, exactly like this:\n"
             "ON YOUR PLATE: list each food you can see with a rough portion.\n"
             "ESTIMATED NUTRITION: total calories as a range, then protein, carbs, "
             "fat and fibre in grams (estimates).\n"
@@ -132,7 +132,7 @@ def scan_photo(image_bytes, premium):
     else:
         ask = (
             "You are a friendly nutrition assistant. Look at this meal photo and reply "
-            "in simple English with these exact sections:\n"
+            "in simple English. Put each section heading in bold markdown on its own line, exactly like this:\n"
             "ON YOUR PLATE: list each food you can see.\n"
             "ESTIMATED CALORIES: a calorie range for the whole plate (estimate).\n"
             "PLATE SCORE: a score out of 10 for balance, with one sentence why.\n"
